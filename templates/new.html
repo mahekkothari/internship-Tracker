@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "fields.html" import application_fields with context %}
+{% block title %}Add application · Internship Tracker{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard', student=student_id) }}">← Applications</a>
+<h1>Add application</h1>
+<form method="post" class="panel form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Position
+    <select name="position_id" required><option value="">Select a position</option>{% for position in positions %}<option value="{{ position.PositionID }}">{{ position.CompanyName }} · {{ position.Title }}</option>{% endfor %}</select>
+  </label>
+  {{ application_fields(today, 'Applied', none) }}
+  <button>Add application</button>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% macro application_fields(applied, status, deadline) %}
+<label>Application date <input type="date" name="application_date" value="{{ applied }}" required></label>
+<label>Status
+  <select name="status">{% for value in statuses %}<option {% if value == status %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+</label>
+<label>Assessment deadline <input type="datetime-local" name="oa_deadline" step="1" value="{{ deadline.isoformat() if deadline else '' }}"></label>
+{% endmacro %}
+{% macro interview_fields(interview=none) %}
+<label>Interview type <input name="interview_type" maxlength="50" placeholder="Technical, phone, or video" value="{{ interview.InterviewType if interview else '' }}" required></label>
+<label>Date and time <input type="datetime-local" name="interview_date" step="1" value="{{ interview.InterviewDate.isoformat() if interview else '' }}" required></label>
+<label>Outcome <input name="outcome" maxlength="100" placeholder="Pending" value="{{ (interview.Outcome or '') if interview else '' }}"></label>
+{% endmacro %}

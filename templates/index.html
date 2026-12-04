@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Internship Tracker</title>
+</head>
+<body>
+    <h1>Internship Tracker</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Position</th>
+                <th>Company</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in applications %}
+            <tr>
+                <td>{{ application.Name }}</td>
+                <td>{{ application.Title }}</td>
+                <td>{{ application.CompanyName }}</td>
+                <td>{{ application.Status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No applications yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
