@@ -139,3 +139,9 @@ def add_document(application_id, form):
         VALUES (%s, %s, %s, CURDATE())
     """, (application_id, required_text(form, "document_type", "Document type", 50),
           required_text(form, "file_name", "Filename", 255)))
+
+def delete_application(application_id):
+    """Delete an application and all associated interviews and documents."""
+    write("DELETE FROM Interviews WHERE ApplicationID = %s", (application_id,))
+    write("DELETE FROM Documents WHERE ApplicationID = %s", (application_id,))
+    write("DELETE FROM Applications WHERE ApplicationID = %s", (application_id,))

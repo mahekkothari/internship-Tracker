@@ -105,6 +105,10 @@ def application_detail(application_id):
             elif action == "document":
                 tracker.add_document(application_id, request.form)
                 flash("Document recorded.")
+            elif action == "delete":
+                tracker.delete_application(application_id)
+                flash("Application deleted.")
+                return redirect(url_for("dashboard", student=application["StudentID"]))
             else:
                 abort(400)
         except ValueError as error:
