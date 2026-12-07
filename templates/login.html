@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in · Internship Tracker{% endblock %}
+{% block content %}
+<section class="panel login-panel">
+  <h1>Log in</h1>
+  <p>Use the Natalie Tran demo account to view her applications.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Email <input type="email" name="email" autocomplete="username" required></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+  </form>
+</section>
+{% endblock %}
