@@ -2,7 +2,7 @@
 USE internship_tracker;
 START TRANSACTION;
 INSERT INTO Students (StudentID, Name, Email) VALUES
-  (101, 'Emery Stone', 'emery.stone@example.test'),
+  (101, 'Natalie Tran', 'natalie.tran@example.test'),
   (102, 'Noel Reed', 'noel.reed@example.test');
 INSERT INTO Companies (CompanyID, CompanyName, Industry, Location)
 VALUES (101, 'Willow Studio', NULL, 'Remote'),
@@ -24,6 +24,6 @@ VALUES
   (102, 101, NOW() + INTERVAL 3 DAY, 'Technical', NULL);
 INSERT INTO Documents (DocumentID, ApplicationID, DocumentType, FileName, UploadDate)
 VALUES
-  (101, 101, 'Resume', 'emery_resume.pdf', CURDATE() - INTERVAL 5 DAY),
-  (102, 101, 'Portfolio', 'emery_portfolio.pdf', CURDATE() - INTERVAL 5 DAY);
+  (101, 101, 'Resume', 'natalie_resume.pdf', CURDATE() - INTERVAL 5 DAY),
+  (102, 101, 'Portfolio', 'natalie_portfolio.pdf', CURDATE() - INTERVAL 5 DAY);
 COMMIT;

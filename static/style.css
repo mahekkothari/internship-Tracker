@@ -21,6 +21,11 @@ a { color: #174a88; }
 }
 
 .brand { font-weight: bold; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logout { display: flex; align-items: center; gap: 10px; }
+.logout button { margin: 0; }
+.login-panel { max-width: 440px; margin: 32px auto; }
+.login-panel p { color: #555; }
 main { padding: 24px 0; }
 h1 { margin: 0; font-size: 28px; }
 h2 { margin: 0 0 12px; font-size: 19px; }

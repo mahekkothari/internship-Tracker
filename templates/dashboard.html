@@ -4,13 +4,6 @@
   <div><h1>Applications</h1>{% if student %}<p class="muted">{{ student.Name }}’s applications</p>{% endif %}</div>
   {% if student %}<a class="button" href="{{ url_for('new_application', student_id=student_id) }}">+ Add application</a>{% endif %}
 </div>
-{% if students %}
-<form method="get" class="picker">
-  <label for="student">Student</label>
-  <select id="student" name="student">{% for item in students %}<option value="{{ item.StudentID }}" {% if item.StudentID == student_id %}selected{% endif %}>{{ item.Name }}</option>{% endfor %}</select>
-  <button class="secondary">Switch</button>
-</form>
-{% endif %}
 <nav class="stats" aria-label="Filter applications">
   <a class="stat" href="{{ url_for('dashboard', student=student_id) }}" {% if not status %}aria-current="page"{% endif %}><span>All</span><strong>{{ total }}</strong></a>
   {% for name, count in totals.items() %}

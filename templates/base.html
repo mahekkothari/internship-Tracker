@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="top"><div class="wrap"><a class="brand" href="{{ url_for('dashboard') }}">Internship Tracker</a></div></header>
+  <header class="top"><div class="wrap"><a class="brand" href="{{ url_for('dashboard') }}">Internship Tracker</a>{% if signed_in %}<form method="post" action="{{ url_for('logout') }}" class="logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>Natalie Tran</span><button class="secondary">Log out</button></form>{% endif %}</div></header>
   <main class="wrap">
     {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}

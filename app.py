@@ -1,5 +1,6 @@
 import os
 import secrets
+import hashlib
 from datetime import date
 from hmac import compare_digest
 
@@ -15,21 +16,59 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.teardown_appcontext(db.close)
 
+# Local presentation account. The password is stored only as a salted hash.
+DEMO_STUDENT_ID = 101
+DEMO_EMAIL = "natalie.tran@example.test"
+DEMO_SALT = bytes.fromhex("5ff3ad5a722d657eb56098997bc294d1")
+DEMO_PASSWORD_HASH = bytes.fromhex(
+    "b049cf0e9ad6bb6ec50a9360b05896842c30694f544e3057e807b53cc2475fb6"
+)
+
+
+def valid_demo_password(password):
+    candidate = hashlib.pbkdf2_hmac("sha256", password.encode(), DEMO_SALT, 600000)
+    return compare_digest(candidate, DEMO_PASSWORD_HASH)
+
 
 @app.context_processor
 def template_context():
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_urlsafe(32)
-    return {"csrf_token": session["csrf_token"], "statuses": tracker.STATUSES}
+    return {"csrf_token": session["csrf_token"], "statuses": tracker.STATUSES,
+            "signed_in": session.get("student_id") == DEMO_STUDENT_ID}
 
 
 @app.before_request
 def validate_post():
+    if request.endpoint not in ("login", "static") and session.get("student_id") != DEMO_STUDENT_ID:
+        return redirect(url_for("login"))
     if request.method == "POST":
         token = request.form.get("csrf_token", "")
         expected = session.get("csrf_token")
         if expected is None or not compare_digest(token.encode(), expected.encode()):
             abort(400)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("student_id") == DEMO_STUDENT_ID:
+        return redirect(url_for("dashboard"))
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        if (compare_digest(email, DEMO_EMAIL) and valid_demo_password(password)
+                and any(s["StudentID"] == DEMO_STUDENT_ID for s in tracker.students())):
+            session.clear()
+            session["student_id"] = DEMO_STUDENT_ID
+            return redirect(url_for("dashboard"))
+        flash("Invalid email or password. Make sure the demo data is loaded.")
+    return render_template("login.html")
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 @app.errorhandler(mysql.connector.Error)
@@ -47,13 +86,8 @@ def find_application(application_id):
 
 @app.get("/")
 def dashboard():
+    student_id = session["student_id"]
     students = tracker.students()
-    student_id = request.args.get("student", type=int)
-    if student_id is None and students:
-        student_id = next(
-            (student["StudentID"] for student in students if student["StudentID"] == 101),
-            students[0]["StudentID"],
-        )
     student = next((student for student in students if student["StudentID"] == student_id), None)
     if student is None and students:
         abort(404)
@@ -69,7 +103,7 @@ def dashboard():
 
 @app.route("/students/<int:student_id>/applications/new", methods=["GET", "POST"])
 def new_application(student_id):
-    if student_id not in {student["StudentID"] for student in tracker.students()}:
+    if student_id != session["student_id"]:
         abort(404)
     if request.method == "POST":
         try:
@@ -86,6 +120,8 @@ def new_application(student_id):
 @app.route("/applications/<int:application_id>", methods=["GET", "POST"])
 def application_detail(application_id):
     application = find_application(application_id)
+    if application["StudentID"] != session["student_id"]:
+        abort(404)
     if request.method == "POST":
         action = request.form.get("action")
         try:
