@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "fields.html" import application_fields, interview_fields with context %}
+{% block title %}{{ application.Title }} · Internship Tracker{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard', student=application.StudentID) }}">← Applications</a>
+<div class="heading"><div><h1>{{ application.Title }}</h1><p class="muted">{{ application.CompanyName }}</p></div><span class="badge {{ application.Status|lower }}">{{ application.Status }}</span></div>
+<div class="detail-grid">
+  <section class="panel">
+    <h2>Application</h2>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="application">
+      {{ application_fields(application.ApplicationDate, application.Status, application.OADeadline) }}
+      <button>Save changes</button>
+    </form>
+    <form method="post" class="form" onsubmit="return confirm('Are you sure you want to delete this application? This action cannot be undone.')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="delete">
+      <button class="danger">Delete application</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Interviews</h2>
+    {% for row in interviews %}
+    <details>
+      <summary>{{ row.InterviewType }} · {{ row.InterviewDate.strftime('%b %d, %Y at %I:%M %p') }} <span class="muted">{{ row.Outcome or 'Pending' }}</span></summary>
+      <form method="post" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="update_interview">
+        <input type="hidden" name="interview_id" value="{{ row.InterviewID }}">
+        {{ interview_fields(row) }}
+        <button class="secondary">Save interview</button>
+      </form>
+    </details>
+    {% else %}<p class="muted">No interviews yet.</p>{% endfor %}
+    <details><summary>Add interview</summary>
+      <form method="post" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="interview">
+        {{ interview_fields() }}
+        <button>Add interview</button>
+      </form>
+    </details>
+  </section>
+  <section class="panel">
+    <h2>Documents</h2>
+    {% if documents %}<ul class="schedule">{% for row in documents %}
+      <li><strong>{{ row.FileName }}</strong><div class="muted">{{ row.DocumentType }} · {{ row.UploadDate.strftime('%b %d, %Y') }}</div></li>
+    {% endfor %}</ul>{% else %}<p class="muted">No documents yet.</p>{% endif %}
+    <details><summary>Add document</summary>
+      <form method="post" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="document">
+        <label>Document type <input name="document_type" maxlength="50" placeholder="Resume or cover letter" required></label>
+        <label>Filename <input name="file_name" maxlength="255" placeholder="resume.pdf" required></label>
+        <button>Add document</button>
+      </form>
+    </details>
+  </section>
+</div>
+{% endblock %}

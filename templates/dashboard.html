@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading">
+  <div><h1>Applications</h1>{% if student %}<p class="muted">{{ student.Name }}’s applications</p>{% endif %}</div>
+  {% if student %}<a class="button" href="{{ url_for('new_application', student_id=student_id) }}">+ Add application</a>{% endif %}
+</div>
+{% if students %}
+<form method="get" class="picker">
+  <label for="student">Student</label>
+  <select id="student" name="student">{% for item in students %}<option value="{{ item.StudentID }}" {% if item.StudentID == student_id %}selected{% endif %}>{{ item.Name }}</option>{% endfor %}</select>
+  <button class="secondary">Switch</button>
+</form>
+{% endif %}
+<nav class="stats" aria-label="Filter applications">
+  <a class="stat" href="{{ url_for('dashboard', student=student_id) }}" {% if not status %}aria-current="page"{% endif %}><span>All</span><strong>{{ total }}</strong></a>
+  {% for name, count in totals.items() %}
+  <a class="stat" href="{{ url_for('dashboard', student=student_id, status=name) }}" {% if status == name %}aria-current="page"{% endif %}><span>{{ name }}</span><strong>{{ count }}</strong></a>
+  {% endfor %}
+</nav>
+<div class="dashboard-grid">
+  <section class="panel">
+    <h2>{{ status or 'All applications' }}</h2>
+    {% if rows %}
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Position</th><th scope="col">Applied</th><th scope="col">Status</th></tr></thead>
+      <tbody>{% for row in rows %}<tr>
+        <td><a class="role" href="{{ url_for('application_detail', application_id=row.ApplicationID) }}">{{ row.Title }}</a><div class="muted">{{ row.CompanyName }}</div></td>
+        <td>{{ row.ApplicationDate.strftime('%b %d, %Y') }}</td>
+        <td><span class="badge {{ row.Status|lower }}">{{ row.Status }}</span></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ 'No applications match this filter.' if status else 'No applications yet.' }}</p>{% endif %}
+  </section>
+  <aside class="panel">
+    <h2>Upcoming</h2>
+    {% if schedule %}
+    <ul class="schedule">{% for event in schedule %}<li>
+      <time datetime="{{ event.EventDate.isoformat() }}">{{ event.EventDate.strftime('%b %d, %Y · %I:%M %p') }}</time>
+      <a class="role" href="{{ url_for('application_detail', application_id=event.ApplicationID) }}">{{ event.EventType }}</a>
+      <div class="muted">{{ event.CompanyName }} · {{ event.Title }}</div>
+    </li>{% endfor %}</ul>
+    {% else %}<p class="muted">No upcoming interviews or assessments.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}
