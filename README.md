@@ -1,6 +1,6 @@
-# Internship Tracker
+# Job Application Tracker
 
-Flask application backed by a local MySQL database. The demo login is for a fictional Natalie Tran account.
+This is Natalie, Mahek and Shreya's CS157A Final Project. Flask application backed by a local MySQL database. 
 
 ## Set up the demo
 
@@ -23,5 +23,3 @@ Demo credentials:
 Email: natalie.tran@example.test
 Password: InternshipDemo2026!
 ```
-
-The demo password is stored as a salted hash in the application code. The login limits web access to student 101 and checks ownership on application pages. These public demo credentials are intended only for a local class presentation; change the account design before putting the app online.
